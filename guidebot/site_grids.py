@@ -38,6 +38,13 @@ GOV_SOURCES = {
            ("standard", "va/va-standard-matrix.html")],
     "FHA": [("streamline", "fha/fha-streamline-matrix.html"), ("standard", "fha/fha-standard-matrix.html")],
 }
+# Cells where the site knowingly differs from NDM's PDF (the site's gov_edits). Same numbers; only a footnote mark,
+# so they don't block. AskNick keeps NDM's text and every footnote goes out with the answer.
+# FHA Standard 11.03.2026: NDM added footnote 2 and renumbered, but left Purchase 100% on ³ (now the No Cash-Out
+# note). The site points it to ⁴, the 203(h) note (revo-funding-site a2c96dd2, Derrick's call).
+GOV_SITE_EDITS = {
+    "FHA Standard Matrix.pdf": ["Row 1: Max LTV parsed 96.5%, 100%³ vs site 96.5%, 100%⁴"],
+}
 GOV_COMPARED = ("Loan Purpose", "Minimum FICO", "Maximum Loan Amount", "Max LTV", "Max DTI", "AUS")
 
 
@@ -255,7 +262,9 @@ def gov_check(doc: dict, repo: Path | None = None) -> list[dict] | None:
         return [{"status": "mismatch", "source": src, "diffs": [f"Parsed {len(mats)} tables, expected 1"]}
                 for _ in mats]
     d = gov_compare(mats[0], site)
-    return [{"status": "mismatch" if d else "match", "source": src, "diffs": d}]
+    known = GOV_SITE_EDITS.get(doc["path"].name, [])
+    d, edits = [x for x in d if x not in known], [x for x in d if x in known]
+    return [{"status": "mismatch" if d else "match", "source": src, "diffs": d, "site_edits": edits}]
 
 
 # ---------- comparing with guidebot's parsed grids ----------

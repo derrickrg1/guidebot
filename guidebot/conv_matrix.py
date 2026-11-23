@@ -92,7 +92,9 @@ def parse_table(table) -> pd.DataFrame | None:
             continue
         if cols is None:
             continue
-        if not in_body and not re.search(r"\d|NA\b", joined):   # second header line: "Fico* | Max LTV/CLTV"
+        # second header line: "Fico* | Max LTV/CLTV". Once footnotes start, a line with no number is a footnote's
+        # wrapped second line ("either use Vantage Scores or FICO scores ..."), not a header.
+        if not in_body and not notes and not side and not re.search(r"\d|NA\b", joined):
             for bb, t in cells:
                 col = max(cols, key=lambda c: _overlap((bb[0], bb[2]), c["x"]))
                 if t not in col["label"]:
@@ -108,7 +110,8 @@ def parse_table(table) -> pd.DataFrame | None:
                                  (side, [t for (bb, t) in cells if not left(bb)])):
                 part = [t for i, t in enumerate(part) if not any(t in o for j, o in enumerate(part) if j != i
                                                                  and len(o) > len(t))]
-                text = " ".join(part)
+                # "3Minimum credit score ..." (10.26.2026 sheets): space the number off so it splits as note 3
+                text = re.sub(r"^([1-9])(?=[A-Z][a-z])", r"\1 ", " ".join(part))
                 if text and text not in " ".join(notes + side):   # a wrapped line also handed over on its own
                     bucket.append(text)
             in_body = False
@@ -196,6 +199,17 @@ def ltv_of(cell: str) -> tuple[float | None, list[str], str]:
     return float(m[1]), marks, "; ".join(extra)
 
 
+def per_aus(cell: str) -> str:
+    """'Per DU' -> 'DU', 'Per LPA' -> 'LPA': the sheet leaves the minimum score to the AUS. '' otherwise."""
+    m = re.search(r"\bper\s+(DU|LPA|AUS)\b", cell or "", re.I)
+    return m[1].upper() if m else ""
+
+
+def min_score_text(cell: str) -> str:
+    aus = per_aus(cell)
+    return f"min score per {aus}" if aus else f"FICO {cell}+"
+
+
 def lookup(df: pd.DataFrame, fico: int | None, loan: int | None, purpose: str, occupancy: str | None,
            units: int, manufactured: bool = False) -> dict:
     """{"row", "ltv", "cell", "marks", "extra", "tier", "why"}. why is set when nothing fits."""
@@ -228,7 +242,9 @@ def lookup(df: pd.DataFrame, fico: int | None, loan: int | None, purpose: str, o
         return {"why": f"no {purpose} row for {what} ({occupancy})"}
     r = mine.iloc[0]
     need = _lead_number(r["Minimum FICO"])
-    if fico is None or need is None or fico < need:
+    if need is None and per_aus(r["Minimum FICO"]):
+        pass   # "Per DU" / "Per LPA" (sheets from 10.26.2026): no score floor on the sheet, the AUS decides
+    elif fico is None or need is None or fico < need:
         return {"why": f"FICO {fico} is under the {need:g} minimum" if need else "unreadable FICO cell"}
     ltv, marks, extra = ltv_of(r[col])
     if ltv is None:
@@ -373,7 +389,7 @@ def answer(raw, question: str, mats: list[dict]) -> str:
              "", f"*{deal}*", "",
              "| Matrix | Row | Column | Cell | Conditions |", "|---|---|---|---|---|"]
     row = ", ".join(x for x in (r["Occupancy"], r["Loan Purpose"], f"{r['Units']} unit(s)" if re.fullmatch(r"[\d-]+", r["Units"])
-                                else r["Units"], f"FICO {r['Minimum FICO']}+") if x)
+                                else r["Units"], min_score_text(r["Minimum FICO"])) if x)
     cond = "; ".join(x for x in (res["extra"], r.get("Max DTI") and f"max DTI {r['Max DTI']}",
                                  f"loan up to ${res['limit']:,.0f}") if x)
     lines.append(f"| {cite(m, res)} | {row} | {res['tier']} | **{res['cell']}** | {cond} |")

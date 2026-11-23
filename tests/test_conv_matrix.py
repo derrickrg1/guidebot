@@ -56,7 +56,10 @@ def test_fannie_lookups(fannie):
     assert sfr["max_ltv"] == 97 and "fixed rate only" in sfr["overlays"][0]
     high_2 = conv_matrix.result(_deal(700, 1500000, "Primary Residence", "Purchase"), "duplex", fannie)
     assert high_2["max_ltv"] == 85 and "High Balance" in high_2["overlays"][0]
-    assert conv_matrix.result(_deal(600, 400000, "Primary Residence", "Purchase"), "", fannie)["eligible"] is False
+    # 10.26.2026 sheet: "Min Score Per DU" (was 620), so the table has no score floor and 600 reads through
+    low = conv_matrix.result(_deal(600, 400000, "Primary Residence", "Purchase"), "", fannie)
+    assert low["eligible"] and low["max_ltv"] == 97
+    assert "min score per DU" in conv_matrix.answer(_deal(600, 400000, "Primary Residence", "Purchase"), "", fannie)
     over = conv_matrix.result(_deal(700, 1300000, "Primary Residence", "Purchase"), "", fannie)
     assert over["eligible"] is False and "over the 1-unit limit" in over["error"]
     mh = conv_matrix.result(_deal(700, 900000, "Primary Residence", "Purchase"), "manufactured home", fannie)
@@ -105,9 +108,12 @@ def test_footnotes_read_like_the_sheet():
     assert "3: ARM Max LTV 1 Unit is 95%" in conv_matrix.footnotes(ready.attrs["notes"])   # not a new footnote 1
     refi = conv_matrix.conv_mats(_mats("Conventional Refi Possible/Freddie-Mac-Program-RefiPossible.pdf"))[0]["df"]
     notes = conv_matrix.footnotes(refi.attrs["notes"])
-    # the "*Minimum Fico" box sits beside footnote 2's two lines on the page
     assert "2: Loans with resubordinated Affordable Seconds max TLTV of 105%" in notes
-    assert notes[-1].startswith("*Minimum Fico requirements determined by LPA")
+    # 10.26.2026: "3Minimum credit score ..." (no space) is note 3, and note 4's wrapped line stays on it
+    assert any(n.startswith("3: Minimum credit score requirements determined by LPA") for n in notes)
+    assert notes[-1].startswith("4: All borrowers") and notes[-1].endswith("cannot be co-mingled.")
+    home = conv_matrix.conv_mats(_mats("Conventional Home Possible/Home-Possible-Matrix.pdf"))[0]["df"]
+    assert any(n.startswith("3: Minimum credit score") for n in conv_matrix.footnotes(home.attrs["notes"]))
 
 
 @have_pdfs
@@ -201,9 +207,12 @@ def test_nonqm_matrix_chip_marks_row_and_cell():
 
 def _overview(question, *progs):
     from guidebot import ltv_overview
-    mats = {p: library.matrices([library.load(x) for x in library.programs().get(p, [])]) for p in progs}
+    # the fresh read, taken as approved: this tests the overview, not whether today's sheet is approved yet
+    mats = {p: library.matrices([library.load(x, fresh=True) for x in library.programs().get(p, [])]) for p in progs}
     if not all(mats.values()):
         pytest.skip("program docs missing")
+    for m in (m for ms in mats.values() for m in ms):
+        m["status"] = "verified"
     return ltv_overview.overview(question, mats)
 
 

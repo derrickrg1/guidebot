@@ -97,8 +97,12 @@ def parse_table(table) -> pd.DataFrame | None:
     for bb, t in sorted([c for c in cells if c[0][1] >= bottom - 1], key=lambda c: c[0][1]):
         if not full(bb) or bb[1] > edge + (3 if notes else 20):   # the grid's last merged cells run past the FICO
             break
+        # "4Only Classic FICO ..." (11.06.2026 VA Cash-Out): space the number off so it splits as note 4
+        t = re.sub(r"^([1-9])(?=[A-Z][a-z])", r"\1 ", t)
+        edge = max(edge, bb[3])
+        if t in notes:   # the same note boxed twice, one inside the other (VA Cash-Out 11.06.2026's note 2)
+            continue
         notes.append(t)
-        edge = bb[3]
     df.attrs.update(kind="gov", title=" · ".join(titles[:2]),
                     dims=[c for c in ("Loan Purpose", "Minimum FICO", "Maximum Loan Amount") if c in names],
                     notes=" ".join(notes))

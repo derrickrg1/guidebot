@@ -244,7 +244,7 @@ so the bot no longer calls its own earlier citation wrong.
 
 ## Current status
 
-* 266 tests passing (48 are Hypothesis property runs). Every Express/Ignite matrix parses with clean headers; one test per layout shape.
+* 307 tests passing (48 are Hypothesis property runs). Every Express/Ignite matrix parses with clean headers; one test per layout shape.
 * Overlay rules live in `overlays/<Program>.json` for all five Ignite programs (quotes checked word for word by a
 test) and must be approved on the Verify page before Python applies them. None approved yet, so deal answers stop
 at the matrix cell. Express programs have no rules files yet. The race (`tools/compare_models.py`) has hand-worked
@@ -308,6 +308,17 @@ the site's HTML tables (`site_grids.gov_check`). All five re-read with their tab
   approved overlay rule quotes would no longer be found. Their current approved copies stay.
 * Express 2nd (Express 8.15.2026, Premier 3.2.2026) parses as text only, no LTV grid yet.
 * NonQM Shared guidelines PDF changed since it was approved: needs a re-check.
+* 2026-11-23 new NDM sheets (Derrick's OK): all 9 Conventional (10.26.2026), FHA Standard and Streamline
+  (11.03.2026), VA Standard and IRRRL (10.26.2026), VA Cash-Out (11.06.2026), from the (RF) copies he saved 11/17,
+  swapped in under the old filenames; old copies in `archive/docs/2026-11-23/`. All 14 read "changed", so no numbers
+  until Derrick re-reads and approves each, then Update index. NonQM ITIN (10.15.2026) left out on purpose.
+  What the sheets changed: Conventional "Min Score Per DU / Per LPA" replaces 620 (VantageScore allowed, one scoring
+  model for all borrowers), so `conv_matrix.per_aus` lets any score through the table and the row says "min score
+  per DU"; Fannie Second Home Manufactured 85% to 90%. FHA/VA add credit report notes (Classic FICO only on
+  Streamline/IRRRL/Cash-Out). Reader fixes: a footnote with no space after its number ("3Minimum", "4Only") is
+  spaced off; a footnote's wrapped line no longer reads as a header line; a note boxed twice (VA Cash-Out's note 2)
+  is kept once. FHA Standard's Purchase 100% still says ³ on NDM's PDF after the renumbering (should be ⁴, 203(h));
+  the site points it to ⁴, and `site_grids.GOV_SITE_EDITS` lets that one known difference pass the cross-check.
 
 ## Open questions to confirm with underwriting (flagged in answers, not guessed)
 

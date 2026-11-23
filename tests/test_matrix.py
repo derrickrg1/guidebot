@@ -114,8 +114,8 @@ def test_grid_by_position_fills_merged_cells_and_splits_group_headers():
 def test_fha_grid_keeps_footnotes_off_the_numbers():
     text = extract_document(config.DOCS_DIR / "FHA Standard/FHA Standard Matrix.pdf")[0]["text"]
     # "5801" in the raw PDF is FICO 580 with footnote 1; $75,000 is one cell merged down every row
-    assert "| Purchase | 580¹ | 1 – 4 Units³, Manufactured | 96.5%, 100%³ | $75,000 |" in text
-    assert "| Cash-Out | 550 | 1 – 4 Units³, Manufactured | 80.0% | $75,000 |" in text
+    assert "| Purchase | 580¹ | 1 – 4 Units⁴, Manufactured | 96.5%, 100%³ | $75,000 |" in text
+    assert "| Cash-Out | 550 | 1 – 4 Units⁴, Manufactured | 80.0% | $75,000 |" in text
     assert "5801" not in text
     assert "| 4 Unit | $2,402,625 |" in text          # loan limits panel, not mixed in with the AUS box
 

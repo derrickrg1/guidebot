@@ -50,12 +50,15 @@ def test_va_standard_rows_placed_by_position():
 def test_fha_standard_and_va_cash_out_columns():
     fha = _first_matrix("FHA Standard/FHA Standard Matrix.pdf")
     assert "Maximum Loan Amount" not in fha.columns and "Minimum Loan Amount" in fha.columns
-    assert fha["Max LTV"].tolist() == ["96.5%, 100%³", "90.0%", "97.75%², 100%³", "90.0%", "80.0%"]
+    # 11.03.2026 sheet: footnote 2 (credit report types) added, the rest renumbered; Purchase 100% still says ³
+    assert fha["Max LTV"].tolist() == ["96.5%, 100%³", "90.0%", "97.75%³, 100%⁴", "90.0%", "80.0%"]
     assert fha["Loan Purpose"].tolist() == ["Purchase", "Purchase", "No Cash-Out", "No Cash-Out", "Cash-Out"]
-    assert [n[:2] for n in gov_matrix.notes_md(fha.attrs["notes"])] == ["1:", "2:", "3:"]
+    assert [n[:2] for n in gov_matrix.notes_md(fha.attrs["notes"])] == ["1:", "2:", "3:", "4:"]
     co = _first_matrix("VA Cash-Out/VA Cash-Out Matrix.pdf")
     assert co[["Minimum FICO", "Max DTI", "AUS"]].values.tolist()[3] == ["700³", "50%³", "Manual UW"]
     assert co["Max LTV"].tolist()[-1] == "95%" and len(co) == 8
+    # 11.06.2026: note 2 is boxed twice on the page and note 4 has no space ("4Only Classic FICO")
+    assert [n[:2] for n in gov_matrix.notes_md(co.attrs["notes"])] == ["1:", "2:", "3:", "4:"]
 
 
 @have_pdfs
