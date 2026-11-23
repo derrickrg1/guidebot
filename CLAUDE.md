@@ -115,6 +115,14 @@ code; 93.9% land on a marked line), `tests/test_properties.py` (Hypothesis: FICO
 `tools/stress_grade.py` has Opus grade a run (needs credits). The server only honors a test `model` from this PC.
 * Nightly: scheduled task "AskNick nightly" (Derrick registers it, command in the script's header) runs `scripts/nightly.ps1` at 2 AM (tests, page audit, Docling, stress
 check, chip check), report in `data/nightly/<date>.md`. The paid stress run only with `GUIDEBOT_NIGHTLY_STRESS=1`.
+  Registered 2026-11-23 (by Claude at Derrick's OK).
+* Backups (`tools/backup.py`, first step of the nightly run, 2026-11-23): the repo sits in OneDrive, and OneDrive
+  syncing a live SQLite/Chroma file can break it. Each night a snapshot of data/ (minus search_eval), verified/,
+  overlays/, revo_overlays.json and db/ goes to `D:\Backups\AskNick\<date>` (`GUIDEBOT_BACKUP_DIR` overrides; refuses
+  any OneDrive path), last 14 kept, about 170 MB each. SQLite files (chats.db, chroma.sqlite3, answer_cache.db) go
+  through SQLite's backup API, safe while the server runs, and each copy is integrity-checked. docs/, agency/ and
+  archive/ go to `mirror/`, copied when changed, never deleted. Restore: stop the server and its task, copy the
+  folders back. Tests in `tests/test_backup.py`.
 * Main UI: `ui/guidebot.html` served by `python -m guidebot.server` on 127.0.0.1:8600. A Windows scheduled
 task "Guidebot server" runs `scripts/run_server.ps1` at login, which relaunches the server if it ever exits
 (log in `%LOCALAPPDATA%\guidebot\server.log`, with restart markers). To restart by hand, kill the python

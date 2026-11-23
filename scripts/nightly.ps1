@@ -27,6 +27,7 @@ function Step($name, [scriptblock]$run) {
     $script:lines += @("## $name : $mark, ${secs}s", "", '```', $tail, '```', "")
 }
 
+Step "Backup (tools/backup.py, outside OneDrive)" { & $py -m tools.backup }
 Step "Tests" { $env:GUIDEBOT_RERANK = "0"; & $py -m pytest -q -p no:cacheprovider; $env:GUIDEBOT_RERANK = $null }
 Step "Page audit (data/audit/pages.md)" { & $py -m tools.page_audit }
 Step "Docling third read (data/audit/docling.md)" { & $py -m tools.docling_check }
