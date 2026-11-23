@@ -145,7 +145,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"updates": updates.recent(sec, chat.SECTIONS) if sec in chat.SECTIONS else []})
         elif path == "/api/programs":
             self._json({"programs": chat.programs_info(), "model": config.CHAT_MODEL,
-                        "user": history.user(self.headers), "claude": _claude(self.headers)})   # shown on the settings button
+                        "user": history.user(self.headers), "claude": _claude(self.headers),   # shown on the settings button
+                        "admin": admin.allowed(self.headers)})   # Settings shows the Admin link to the admin only
         elif path == "/api/status":
             self._json({"model": config.CHAT_MODEL, "claude": _claude(self.headers)})   # bottom-left label
         elif path.startswith("/pdf/"):

@@ -240,6 +240,10 @@ select option { background: #131c1e; }
 .seg button[data-v="0.9"] { font-size: 0.7rem; } .seg button[data-v="1.12"] { font-size: 0.86rem; }
 .seg button[data-v="1.25"] { font-size: 0.95rem; }
 .set-note { color: var(--mist); font-size: 0.72rem; }
+.set-admin { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px; padding: 8px 10px;
+  border: 1px solid var(--rule); border-radius: 9px; color: var(--ink); text-decoration: none; }
+.set-admin:hover { border-color: rgba(192, 143, 44, 0.5); color: var(--navy); }
+.set-admin[hidden] { display: none; }
 #hsettings, #showside, #hnew, #msec { display: none; }
 .mbar { display: contents; }   /* a row of its own on a phone only */
 .mbar .mbrand { display: none; }
@@ -877,6 +881,7 @@ async function loadPrograms() {
     const who = data.user && data.user !== "local" ? data.user : "This PC";
     $("acct-name").textContent = who; $("acct-name").title = who;
     $("acct-av").textContent = who === "This PC" ? "·" : who[0];
+    $("set-admin").hidden = !data.admin;   // the server still checks /admin itself
     fillPrograms($("program").value || store.get("program"));
     $("offline").style.display = "none";
   } catch (e) {
@@ -952,6 +957,7 @@ settingsBox.innerHTML = `<div class="set-h">Settings</div>
     <button data-v="">Normal</button><button data-v="1">Wide</button></div></div>
   <div class="set-row"><span>Program colors</span><div class="seg" data-key="colors">
     <button data-v="">On</button><button data-v="off">Off</button></div></div>
+  <a class="set-admin" id="set-admin" href="/admin" hidden>Admin console<span aria-hidden="true">›</span></a>
   <div class="set-note">Saved on this device.</div>`;
 document.body.appendChild(settingsBox);   // on <body>: the sidebar's blur would trap a fixed menu, like the picker's
 function setting(k) { return store.get("asknick." + k) || SETTINGS[k]; }
