@@ -14,6 +14,12 @@
       "runtimeArgs": ["-m", "guidebot.server"],
       "port": 8600,
       "url": "http://localhost:8600"
+    },
+    {
+      "name": "heatcheck-report",
+      "runtimeExecutable": ".venv\\Scripts\\python",
+      "runtimeArgs": ["-m", "http.server", "8610", "--bind", "127.0.0.1", "--directory", "../sifter-extract/output"],
+      "port": 8610
     }
   ]
 }
