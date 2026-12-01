@@ -4,21 +4,39 @@
     {
       "name": "guidebot",
       "runtimeExecutable": ".venv\\Scripts\\streamlit",
-      "runtimeArgs": ["run", "ui/app.py", "--server.port", "8501", "--server.headless", "true"],
+      "runtimeArgs": [
+        "run",
+        "ui/app.py",
+        "--server.port",
+        "8501",
+        "--server.headless",
+        "true"
+      ],
       "port": 8501,
       "url": "http://localhost:8501"
     },
     {
       "name": "guidebot-html",
       "runtimeExecutable": ".venv\\Scripts\\python",
-      "runtimeArgs": ["-m", "guidebot.server"],
+      "runtimeArgs": [
+        "-m",
+        "guidebot.server"
+      ],
       "port": 8600,
       "url": "http://localhost:8600"
     },
     {
       "name": "heatcheck-report",
       "runtimeExecutable": ".venv\\Scripts\\python",
-      "runtimeArgs": ["-m", "http.server", "8610", "--bind", "127.0.0.1", "--directory", "../sifter-extract/output"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8610",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "../../HeatCheck AI/sifter-extract/output"
+      ],
       "port": 8610
     }
   ]

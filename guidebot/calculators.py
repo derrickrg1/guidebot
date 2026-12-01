@@ -1,5 +1,5 @@
 """The Revo site's calculators in Python, so AskNick computes these instead of the model working them out:
-DSCR (../site/assets/dscr.js), VA IRRRL (va-irrrl.js), FHA Streamline (fha-streamline.js), temporary buydowns
+DSCR (../../Website/site/assets/dscr.js), VA IRRRL (va-irrrl.js), FHA Streamline (fha-streamline.js), temporary buydowns
 (buydown.js). Each is a line-for-line port, rounding included; tests/test_calculators.py runs the site's own JS on
 random inputs and checks these against it.
 
