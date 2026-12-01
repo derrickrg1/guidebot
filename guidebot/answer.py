@@ -58,6 +58,15 @@ RULES = """Rules:
   property type, loan amount, borrower type), the answer is **No**, and the first sentence names the rule that
   excludes it. Never write "Yes, with restrictions" when one of those restrictions rules out the case asked.
   Say **Yes** only when the document allows that exact case.
+- When the documents don't name the borrower's situation in those words (living rent free, a free-and-clear home,
+  a recent move), answer from the rule that decides it: a definition (first time homebuyer, first time investor)
+  or an eligibility test. Lead with that answer ("**Yes**, if ..." / "**No**, unless ..."), never with "the
+  documents don't mention X". When it depends, the first sentence says what it turns on and both outcomes.
+- When a rule lists alternative ways to qualify ("must meet either A, B or C"), name every one in the opening,
+  not under related rules.
+- Read time windows exactly as written: "within the last three years" means at any time in that window, not
+  today. Don't turn "owned a home in the last three years" into "owns a home now", and don't assume a borrower
+  who lives rent free or rents today never owned one.
 - Then use bullet points for requirements, restrictions, and exceptions — never prose paragraphs for lists.
 - Bold key terms, numbers, and thresholds (e.g. **5%**, **gift letter**, **not allowed for reserves**).
 - Group related bullets under a short bold label when there are two or more distinct categories (e.g. **Requirements:**, **Restrictions:**).
@@ -134,7 +143,9 @@ BROAD_SYSTEM = (
     "  the sheet's: cite the sheet and leave \"general guideline\" out of it. Conditions also carries the cited\n"
     "  page's own words for the rule in double quotes, copied exactly (a short phrase, under 15 words), so the\n"
     "  reader can see it and the source opens on that line. Rows go in the order the program\n"
-    "  sheets are given below, one row for every program sheet, whatever each one's answer. The agency's base\n"
+    "  sheets are given below, one row for every program sheet, whatever each one's answer. When the question is about\n"
+    "  one kind of program (DSCR, bank statement, 1099, P&L, full doc, 2nds), only sheets of that kind get rows: no\n"
+    "  \"Not a DSCR program\" rows. The agency's base\n"
     "  programs (Fannie Mae, Freddie Mac, Standard) are program sheets too and come first. After the table, add\n"
     "  only short bullets for things the table can't hold.\n"
     "- Never state a max LTV or CLTV percentage, from a matrix or anywhere else. If the question needs one, say to\n"
@@ -182,7 +193,11 @@ VERDICT_SYSTEM = """You decide the answer to a yes/no guideline question before 
 2. excludes: if any of those sentences rules the asked case out, copy that sentence. Otherwise "".
 3. answer: "no" if something excludes the case. "yes" if the document allows the exact case (conditions or
    an ineligible sub-type don't make it "no" when the case itself is allowed). "depends" if it turns on a
-   detail the user didn't give. "not found" if the document doesn't cover it.
+   detail the user didn't give. "not found" if the document doesn't cover it. A situation the document doesn't
+   name in those words (living rent free) is still covered when a definition or eligibility test decides it.
+   Don't assume facts the user didn't state. Where someone lives today (rent free, renting) says nothing about
+   what they owned before: a rule about past ownership or history ("owned a primary residence within the last
+   three years") that the question doesn't settle makes it "depends", never "no".
    Several programs at once ("##### PROGRAM:" headings) with no program named in the question: a rule that
    excludes the case in one program but not the others makes it "depends" (on the program), never "no".
    VA IRRRL barring non-occupant co-borrowers once led a whole VA answer with "No"."""

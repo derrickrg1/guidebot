@@ -112,6 +112,23 @@ def _section_span(section_num: str, toc: list[dict], n_pages: int, offset: int) 
     return start_idx, end_idx
 
 
+def _with_chapter_intros(wanted: list[str], toc: list[dict], n_pages: int, offset: int) -> list[str]:
+    """A chapter's short intro (§7.0, one page) holds blanket rules that no subsection repeats ("The credit report
+    is good for 120 days", NonQM guide v18), and the router picks subsections, never it. So a routed §7.1 brings
+    §7.0 along, before it. Long intros (more than one page) aren't added."""
+    nums = {e["num"] for e in toc}
+    out = []
+    for sec in wanted:
+        intro = sec.split(".")[0] + ".0"
+        if intro != sec and intro in nums and intro not in out and intro not in wanted:
+            start, end = _section_span(intro, toc, n_pages, offset)
+            if end - start < 1:
+                out.append(intro)
+        if sec not in out:
+            out.append(sec)
+    return out
+
+
 def _section_of_page(page: int, toc: list[dict], n_pages: int, offset: int) -> str | None:
     """The mid-level section (e.g. "7.5") whose pages hold this 1-based physical page."""
     best = None
@@ -154,6 +171,7 @@ def route_and_load(question: str, pdf_path: Path, doc_name: str, model: str,
                 wanted.append(sec)
         if not wanted:
             return None
+        wanted = _with_chapter_intros(wanted, toc, n_pages, offset)
 
         sections_loaded = []
         for sec_num in wanted:

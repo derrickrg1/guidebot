@@ -16,7 +16,9 @@ from guidebot.llm import ask_json
 
 _NUM = r"\d[\d,]*(?:\.\d+)?"
 GATES = {
-    "dscr": re.compile(rf"\bdscr\b.*\brent|\brent\b.*\bdscr\b", re.I | re.S),
+    # "rent" is rental income, never "living rent free", and a calculation has a figure (rule questions don't)
+    "dscr": re.compile(r"(?=.*(?:\$\s*\d|\b\d[\d,]{2,}|\b\d+(?:\.\d+)?\s*k\b))"
+                       r"(?:\bdscr\b.*\brents?\b(?![\s-]*free)|\brents?\b(?![\s-]*free).*\bdscr\b)", re.I | re.S),
     "buydown": re.compile(rf"buy\s*-?\s*down.*\$\s*{_NUM}|\$\s*{_NUM}.*buy\s*-?\s*down", re.I | re.S),
     "va_irrrl": re.compile(r"\birrrl\b", re.I),
     "fha_streamline": re.compile(r"\bstreamline\b", re.I),

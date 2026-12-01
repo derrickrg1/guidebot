@@ -130,7 +130,7 @@ task "Guidebot server" runs `scripts/run_server.ps1` at login, which relaunches 
 `conhost.exe --headless` (since 2026-11-12: `-WindowStyle Hidden` still opened a Windows Terminal window, and closing
 it killed the loop), plus a trigger every 5 minutes (IgnoreNew) that restarts a dead loop. The cloudflared
 service tunnels it to asknick.derrickgarcia.dev and guidebot.derrickgarcia.dev, both behind Cloudflare Access
-(policy "Derrick Access": his Gmail, nwilson@ and calderon@revofunding.com; chat only, admin is his Gmail alone).
+(policy "Derrick Access": his Gmail, garciad@, nwilson@ and calderon@revofunding.com; chat only, admin is his Gmail and garciad@ (`admin.ADMIN_EMAILS`)).
 * Citation chips open the PDF in a right-side panel (`ui/viewer.js`, PDF.js 3.11.174 from cdnjs, works on
 iPhone). It finds the cited line on the page by word overlap and marks it; if the cited page has no match it
 tries one page either side and says "closest match on p. X". Falls back to the browser's PDF viewer on error. A quote in the answer ("Per DU") is
@@ -155,7 +155,7 @@ messages via `--ts`; sizes inside messages are in em), chat width, program color
 * Fonts: Lato everywhere (both pages), Bodoni Moda only for the AskNICK wordmark (browser tab reads AskNICK too). Matte page: soft vignette plus
 an SVG grain; flat translucent answer cards; the sidebar casts a shadow over the chat; section tabs centered.
 * Admin console: `/admin` (`ui/admin.html`, `guidebot/admin.py`) replaces the Streamlit Verify page: doc
-statuses, PDF page beside editable matrix/text, re-read, approve docs and overlay rules. Only his Gmail via
+statuses, PDF page beside editable matrix/text, re-read, approve docs and overlay rules. Only his Gmail or garciad@revofunding.com via
 Cloudflare Access, or direct from this PC. Claude never clicks Approve. Documents list folds by section
 (NonQM Express/Ignite/Shared, Conventional Fannie/Freddie, FHA, VA) with a filter and "Needs you" on top. With no document open the right side is an Overview (tiles for docs, Claude, agency updates, feedback, chats; every program by section). Tabs: Documents, Chats (every user's
 chats, read only), Index (Update index, admin only now), Updates (agency guide changes, below). Claude never
@@ -307,7 +307,16 @@ the site's HTML tables (`site_grids.gov_check`). All five re-read with their tab
   content reformatted (### headings, - bullets) but drop the Texas 50(a)(6)/50(a)(4) labels, and 3-4 of each one's
   approved overlay rule quotes would no longer be found. Their current approved copies stay.
 * Express 2nd (Express 8.15.2026, Premier 3.2.2026) parses as text only, no LTV grid yet.
-* NonQM Shared guidelines PDF changed since it was approved: needs a re-check.
+* NonQM Shared guide: v18.0 (October 1, 2026, 89 pages) swapped in 2026-11-30 under the old filename; v17.0
+  (6/1/2026) in `archive/docs/2026-11-30/NonQM Shared/`. Indexed (168 chunks) through the server's Update index.
+  Still needs Derrick's re-check on the admin page. What changed: new §2.4 ITIN (so §2.4 Ineligible is now §2.5,
+  First Time Home Buyers §2.6, Non-Occupant §2.7), §5.5.4 Express DSCR Units+, a full condotel section (§9.4.2),
+  credit report good 120 days (was 90), 5% minimum contribution with the <= 70% LTV primary purchase exception gone,
+  30 or 40 year terms by product, condos always a Fannie full review (limited review table gone), business bank
+  statements' 25% ownership line removed, CDA/second appraisal "could" (was "should"), LLCs on any first-lien doc
+  type (investment, business purpose only), "NDM Matrices" renamed "NonQM Matrices". v18 starts with a cover
+  page; the TOC offset handles it. Its §7.0 intro (credit report age) sits alone on p. 54 and the router picks
+  subsections, so a routed subsection now brings its one-page chapter intro along (`_with_chapter_intros`).
 * 2026-11-23 new NDM sheets (Derrick's OK): all 9 Conventional (10.26.2026), FHA Standard and Streamline
   (11.03.2026), VA Standard and IRRRL (10.26.2026), VA Cash-Out (11.06.2026), from the (RF) copies he saved 11/17,
   swapped in under the old filenames; old copies in `archive/docs/2026-11-23/`. All 14 read "changed", so no numbers

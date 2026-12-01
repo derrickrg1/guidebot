@@ -10,7 +10,7 @@ import pytest
 
 from guidebot import calculators as C, config
 
-SITE = config.ROOT.parent / "site" / "assets"
+SITE = config.ROOT.parent.parent / "Website" / "site" / "assets"
 pytestmark = pytest.mark.skipif(not shutil.which("node") or not (SITE / "dscr.js").exists(),
                                 reason="needs node and the site checkout")
 
@@ -125,6 +125,11 @@ from guidebot import calc_chat  # noqa: E402
     ("What is the IRRRL seasoning requirement?", None),          # a rule question stays a guideline question
     ("Are temporary buydowns allowed on a cash-out refi?", None),
     ("What is the minimum DSCR for Ignite?", None),
+    ("do we allow living rent free on a DSCR first time investor ?", None),   # was sent to the calculator 2026-11-30
+    ("Can a rent-free borrower do DSCR?", None),
+    ("DSCR if market rent is short of the PITI?", None),
+    ("rent is 2800, PITIA 2500, what's the DSCR", "dscr"),
+    ("DSCR with 3.2k rent and $2,900 PITIA", "dscr"),
 ])
 def test_calculator_questions_are_recognized(q, kind):
     assert calc_chat.kind_of(q) == kind

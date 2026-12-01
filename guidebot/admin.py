@@ -12,7 +12,7 @@ from guidebot import crosscheck, library, overlay_rules
 from guidebot.extract_pdf import PDFIUM_LOCK, page_image
 from guidebot.matrix_lookup import header_problems
 
-ADMIN_EMAILS = {"derrick.garcia.r@gmail.com"}
+ADMIN_EMAILS = {"derrick.garcia.r@gmail.com", "garciad@revofunding.com"}
 
 
 def allowed(headers) -> bool:
