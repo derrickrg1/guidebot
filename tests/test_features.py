@@ -161,6 +161,16 @@ def test_regression_flags_newly_broken(monkeypatch):
     assert regress.overview()["runs"][0]["section"] == "NonQM"
 
 
+def test_number_backed_by_another_citation_is_not_flagged(monkeypatch):
+    # route-07 (2026-12-01): "at a max of 75%" under the escrow page's chip, 75% already cited to the matrix page
+    from tools import stress_check
+    pages = {1: "second home cash-out 75%", 8: "escrow required if ltv is >90% in ca or >80% elsewhere"}
+    monkeypatch.setattr(stress_check, "page_text", lambda f, p: pages.get(p, ""))
+    a = ("**Yes**, cash-out to 75% (M.pdf, p. 1).\n- Escrow: at a max of 75%, not reached (M.pdf, p. 8).\n"
+         "- Reserves 37 months (M.pdf, p. 8).")
+    assert stress_check.grounding(a) == ["number 37 not on M.pdf p. 8: …- Reserves 37 months  ."]
+
+
 # ---------- share links, analytics ----------
 
 def test_share_link_round_trip():

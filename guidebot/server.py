@@ -9,8 +9,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
-from guidebot import (admin, agency, analytics, answer_cache, attachments, chat, claude_status, config, history,
-                      regress, revo_rules, shares, updates, usage, lessons)
+from guidebot import (admin, agency, analytics, answer_cache, attachments, auto_index, chat, claude_status, config,
+                      history, regress, revo_rules, shares, updates, usage, lessons)
 
 PORT = 8600
 PAGE = config.ROOT / "ui" / "guidebot.html"
@@ -101,6 +101,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"lessons": lessons.load()})
         if path == "/admin/api/regress":
             return self._json(regress.overview())
+        if path == "/admin/api/index":
+            return self._json(auto_index.status())
         if path == "/admin/api/claude":
             return self._json(_claude(self.headers))
         if path == "/admin/api/chat":
@@ -179,7 +181,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": "admin only"}, 403)
             prog, file = body.get("program") or "", body.get("file") or ""
             if path == "/admin/api/approve-doc":
-                return self._json(admin.approve_document(prog, file, bool(body.get("fresh")), body.get("edits") or []))
+                res = admin.approve_document(prog, file, bool(body.get("fresh")), body.get("edits") or [])
+                return self._json(res | ({"index": auto_index.schedule(f"{prog}: {file}")} if res.get("ok") else {}))
             if path == "/admin/api/approve-rules":
                 return self._json(admin.approve_rules(prog, file))
             if path == "/admin/api/index":
@@ -375,14 +378,18 @@ def _logged(job):
     return log
 
 
+def _index_job(log):
+    from guidebot.ingest.indexer import sync_index
+    sync_index(log=log)
+    chat.reset_retriever()
+
+
+auto_index.job = _index_job   # approvals index themselves a couple of minutes after the last one
+
+
 def _reindex():
     """Updates the search index, streaming each line of its log as it happens."""
-    from guidebot.ingest.indexer import sync_index
-
-    def job(log):
-        sync_index(log=log)
-        chat.reset_retriever()
-    log = yield from _logged(job)
+    log = yield from _logged(_index_job)
     log = [line for line in log if "exact copy of" not in line]   # the Ignite duplicates, skipped every run
     summary = "\n".join(f"- {line}" for line in log)
     yield {"replace": f"Index up to date.\n\n{summary}" if log else "Index up to date. Nothing had changed."}

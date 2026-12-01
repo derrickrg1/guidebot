@@ -431,11 +431,27 @@ function wireRegress() {
 function indexTab() {
   document.getElementById("side").innerHTML = `<div class="muted">The search index feeds "All programs" questions and long
     guides like NonQM Shared. Matrix lookups and single-program answers don't need it.</div>`;
-  setMain(`<h1>Search index</h1><div class="sub">Run this after you approve or fix a document's text. It only re-reads
-      documents that changed.</div>
+  setMain(`<h1>Search index</h1><div class="sub">Approving a document updates it by itself, 2 minutes after the last
+      approval, once for the whole batch. Run it by hand after fixing a document's text. It only re-reads documents
+      that changed.</div>
+    <div class="panel" id="auto-index"></div>
     <div class="panel"><div class="row"><button class="act" id="reindex">Update index</button></div>
       <div id="index-log" class="md" style="margin-top:12px"></div></div>`);
   document.getElementById("reindex").onclick = runIndex;
+  autoIndex();
+}
+async function autoIndex() {
+  const box = document.getElementById("auto-index");
+  if (!box) return;
+  const r = await fetch("/admin/api/index"); if (!r.ok) return;
+  const a = await r.json(), l = a.last;
+  const list = xs => `<ul>${xs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  box.innerHTML = (a.running ? `<div class="muted">Updating the index now…</div>` :
+      a.pending.length ? `<div>Updates by itself at ${new Date(a.due * 1000).toLocaleTimeString()} for:</div>${list(a.pending)}` :
+      `<div class="muted">Nothing waiting.</div>`) +
+    (l ? `<div class="muted" style="margin-top:8px">Last automatic update ${new Date(l.at * 1000).toLocaleString()}${l.error ?
+      `: <span class="bad">failed (${esc(l.error)})</span>` : ""}, after approving:</div>${list(l.docs)}` : "");
+  if (a.running || a.pending.length) setTimeout(autoIndex, 5000);
 }
 async function runIndex() {
   const btn = document.getElementById("reindex"), out = document.getElementById("index-log");
@@ -775,7 +791,14 @@ async function approveDoc() {
   const btn = document.getElementById("approve-doc");
   btn.disabled = true;
   const res = await post("/admin/api/approve-doc", {program: d.program, file: d.file, fresh: d.fresh, edits});
-  if (res.ok) return openDoc(d.program, d.file, false);
+  if (res.ok) {
+    await openDoc(d.program, d.file, false);
+    const m = document.getElementById("doc-msg");
+    if (m && res.index) m.innerHTML = `<div class="note">Approved. The search index updates by itself
+      ${Math.round((res.index.due * 1000 - Date.now()) / 60000) || 1} min after your last approval
+      (${res.index.pending.length} waiting), so approve the rest first.</div>`;
+    return;
+  }
   btn.disabled = false;
   document.getElementById("doc-msg").innerHTML = `<div class="note bad">${esc(res.error)}${res.blocked ?
     `<ul>${res.blocked.slice(0, 10).map(b => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}</div>`;

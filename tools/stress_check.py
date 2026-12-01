@@ -75,8 +75,10 @@ def _loose(s: str) -> str:
 def grounding(answer: str) -> list[str]:
     """Numbers and quotes on a line that carries chips, missing from every page those chips cite (and the pages
     either side, since the viewer looks there too). Python's placed matrix rows are skipped."""
-    probs = []
+    probs, found, missing = [], set(), []
     for line in answer.split("\n"):
+        if any(c["mark"] for c in citations(line)):   # Python's placed matrix row: its numbers are the grid's
+            found |= {_norm(n).strip("$%,.") for n in NUM.findall(CITE.sub(" ", line))}
         cites = [c for c in citations(line) if c["page"] and c["file"] and not c["mark"]]
         if not cites:
             continue
@@ -93,9 +95,12 @@ def grounding(answer: str) -> list[str]:
             core = _norm(n).strip("$%,.")
             if not core or SKIP_NUM.match(core) or len(core) < 2 or core == "1099":
                 continue
-            if core not in text:
-                probs.append(f"number {n} not on {where}: …{said.strip()[:110]}")
-    return probs
+            if core in text:
+                found.add(core)
+            else:
+                missing.append((core, f"number {n} not on {where}: …{said.strip()[:110]}"))
+    # A number the answer already backed with another citation ("max of 75%" repeated under the escrow page's chip)
+    return probs + [msg for core, msg in missing if core not in found]
 
 
 # ---------- routes ----------

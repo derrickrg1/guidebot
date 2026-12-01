@@ -31,7 +31,7 @@ def conv_deals():
         (F, "690 FICO, $450k purchase, second home", dict(ltv=90)),
         (F, "690 FICO, $450k cash out, 2nd home", dict(ltv=75)),
         (F, "700 FICO, $500k purchase, investment property, single family", dict(ltv=85)),
-        (F, "619 FICO, $300k purchase, primary", dict(eligible=False)),
+        (F, "619 FICO, $300k purchase, primary", dict(ltv=97)),   # 10.26.2026 sheet: min score per DU, no 620 floor
         (F, "700 FICO, $845,000 purchase, primary, SFR", dict(ltv=97)),
         (F, "700 FICO, $845,001 purchase, primary, SFR", dict(ltv=95)),
         (F, "700 FICO, $1.3M purchase, primary, SFR", dict(eligible=False)),
